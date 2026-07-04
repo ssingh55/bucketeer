@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { isEditableFile } from "@/lib/file-types";
 import {
   enqueueDownload,
   headObject,
@@ -112,7 +113,7 @@ export function MetadataDrawer({
             <Download className="h-3.5 w-3.5" /> Download
           </Button>
           <div className="flex gap-2">
-            {onEdit ? (
+            {onEdit && isEditableFile(meta.key) ? (
               <Button
                 variant="outline"
                 size="sm"

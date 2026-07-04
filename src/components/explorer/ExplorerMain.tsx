@@ -376,6 +376,7 @@ export function ExplorerMain() {
           });
         }}
         onShare={(m) => setShareMeta(m)}
+        onView={(m) => handleSelect(m)}
         onEdit={(m) => setEditorMeta(m)}
         onInspect={(m) => setEditorMeta(m)}
         onDelete={(m) => {

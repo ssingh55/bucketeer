@@ -1,6 +1,7 @@
 import {
   ClipboardCopy,
   Download,
+  Eye,
   FileEdit,
   FileSearch,
   Link2,
@@ -9,6 +10,7 @@ import {
 import { useEffect, useRef } from "react";
 
 import { Menu, MenuItem } from "@/components/ui/menu";
+import { isEditableFile, isPreviewableFile } from "@/lib/file-types";
 import type { ObjectMeta } from "@/lib/ipc";
 
 export interface RowContextMenuProps {
@@ -19,6 +21,7 @@ export interface RowContextMenuProps {
   onCopyS3Uri: (meta: ObjectMeta) => void;
   onDownload: (meta: ObjectMeta) => void;
   onShare: (meta: ObjectMeta) => void;
+  onView: (meta: ObjectMeta) => void;
   onEdit: (meta: ObjectMeta) => void;
   onInspect: (meta: ObjectMeta) => void;
   onDelete: (meta: ObjectMeta) => void;
@@ -35,7 +38,8 @@ const ITEMS: {
   { key: "copy-uri", label: "Copy S3 URI", icon: Link2 },
   { key: "download", label: "Download", icon: Download, predicate: (m) => !m.is_dir },
   { key: "share", label: "Share presigned…", icon: Link2, predicate: (m) => !m.is_dir },
-  { key: "edit", label: "Open in editor", icon: FileEdit, predicate: (m) => !m.is_dir },
+  { key: "view", label: "View", icon: Eye, predicate: (m) => !m.is_dir && isPreviewableFile(m.key) },
+  { key: "edit", label: "Open in editor", icon: FileEdit, predicate: (m) => !m.is_dir && isEditableFile(m.key) },
   { key: "inspect", label: "Inspect .gz/.zstd", icon: FileSearch, predicate: (m) => /\.(gz|gzip|tgz|zst|zstd)$/i.test(m.key) },
   { key: "delete", label: "Delete", icon: Trash2, variant: "danger" },
 ];
@@ -53,6 +57,7 @@ export function RowContextMenu({
   onCopyS3Uri,
   onDownload,
   onShare,
+  onView,
   onEdit,
   onInspect,
   onDelete,
@@ -108,6 +113,9 @@ export function RowContextMenu({
                     break;
                   case "share":
                     onShare(meta);
+                    break;
+                  case "view":
+                    onView(meta);
                     break;
                   case "edit":
                     onEdit(meta);

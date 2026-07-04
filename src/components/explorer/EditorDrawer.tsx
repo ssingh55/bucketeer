@@ -5,6 +5,7 @@ import Editor from "@monaco-editor/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { isEditableFile } from "@/lib/file-types";
 import {
   fetchForEdit,
   inspectCompressed,
@@ -46,6 +47,7 @@ export function EditorDrawer({
   const [versions, setVersions] = useState<VersionList | null>(null);
   const [inspect, setInspect] = useState<InspectResult | null>(null);
   const [savedNote, setSavedNote] = useState<string | null>(null);
+  const [unsupported, setUnsupported] = useState(false);
 
   useEffect(() => {
     setDoc(null);
@@ -55,14 +57,21 @@ export function EditorDrawer({
     setVersions(null);
     setInspect(null);
     setSavedNote(null);
+    setUnsupported(false);
     if (!meta || meta.is_dir || !bucketId || !bucket) return;
+
+    const lower = meta.key.toLowerCase();
+    const isCompressed = lower.endsWith(".gz") || lower.endsWith(".zstd") || lower.endsWith(".zst");
+    if (!isCompressed && !isEditableFile(meta.key)) {
+      setUnsupported(true);
+      return;
+    }
 
     let cancelled = false;
     setBusy(true);
     (async () => {
       try {
-        const lower = meta.key.toLowerCase();
-        if (lower.endsWith(".gz") || lower.endsWith(".zstd") || lower.endsWith(".zst")) {
+        if (isCompressed) {
           const result = await inspectCompressed({
             bucketId,
             bucket,
@@ -195,7 +204,11 @@ export function EditorDrawer({
 
       <Card className="min-h-0 flex-1 overflow-hidden p-0">
         <div className="h-full overflow-hidden rounded-card">
-          {busy && !doc && !inspect ? (
+          {unsupported ? (
+            <div className="flex h-full items-center justify-center p-4 text-center text-[13px] text-on-surface-variant">
+              This file type isn't editable. Use Download or View instead.
+            </div>
+          ) : busy && !doc && !inspect ? (
             <div className="flex h-full items-center justify-center gap-2 text-on-surface-variant">
               <Loader2 className="h-4 w-4 animate-spin" />
               <span className="text-[13px]">Loading…</span>
